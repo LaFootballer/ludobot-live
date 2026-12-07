@@ -4,13 +4,21 @@
  */
 
 /* Hero */
-.hero { padding: 88px 0 56px; text-align: center; }
-.hero__title { margin: 36px auto 0; max-width: 1000px; font-size: var(--lb-size-display); font-weight: 600; line-height: 0.98; letter-spacing: var(--lb-tracking-display); }
+.hero { padding: 64px 0 56px; text-align: center; }
+.hero__title { margin: 32px auto 0; max-width: 1000px; font-size: var(--lb-size-display); font-weight: 600; line-height: 0.98; letter-spacing: var(--lb-tracking-display); }
 .hero__title > span { display: block; }
 .hero__ghost { color: var(--lb-text-ghost); }
-.hero__lead { margin: 28px auto 0; max-width: 620px; font-size: 20px; line-height: 1.5; color: var(--lb-text-muted); }
-.hero__alltime { margin: 14px auto 0; font: 13px var(--lb-mono); color: var(--lb-text-subtle); }
-.hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+.hero__lead { margin: 28px auto 0; max-width: 700px; font-size: 20px; line-height: 1.5; color: var(--lb-text-muted); text-wrap: balance; }
+.hero__lead strong { display: block; margin-top: 6px; font-weight: 500; color: var(--lb-text); }
+.hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.hero__proof { margin-top: 48px; }
+.hero__since { font-size: var(--lb-size-small); color: var(--lb-text-subtle); }
+.hero__proof dl { display: flex; justify-content: center; gap: 56px; margin: 10px 0 0; }
+.hero__proof dl > div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.hero__proof dt { font-size: var(--lb-size-body); color: var(--lb-text-muted); }
+.hero__proof dd { margin: 0; font-size: var(--lb-size-big); font-weight: 600; line-height: 1; letter-spacing: var(--lb-tracking-display); color: var(--lb-text-ghost); }
+.hero__alltime { margin: 22px auto 0; font: 13px/1.6 var(--lb-mono); color: var(--lb-text-subtle); }
+@media (max-width: 640px) { .hero { padding: 40px 0 40px; } .hero .lb-pill { font-size: var(--lb-size-micro); padding: 8px 12px; } .hero__title { font-size: clamp(38px, 12vw, 52px); } .hero__lead { font-size: 18px; } .hero__proof dl { gap: 36px; } }
 
 /* Results */
 .results { padding: 24px 0 72px; }

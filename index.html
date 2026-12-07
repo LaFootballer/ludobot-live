@@ -3,20 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ludobot Live — autonomous trading on real money</title>
-<meta name="description" content="Ludobot, an autonomous trading service on Hyperliquid: live results against the market, every trade in R, the research behind each strategy and how it is built.">
+<title>Ludobot Live — a trader that runs itself</title>
+<meta name="description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Live results on real money, every trade in the open.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ludobot Live — a trader that runs itself">
+<meta property="og:description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Live results on real money, every trade in the open.">
+<meta property="og:url" content="https://lafootballer.github.io/ludobot-live/">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <!-- Ludobot public design system: tokens → components → page layout -->
-<link rel="stylesheet" href="css/lb-tokens.css?v=0.3.0">
-<link rel="stylesheet" href="css/lb-components.css?v=0.3.0">
-<link rel="stylesheet" href="css/lb-page.css?v=0.3.0">
+<link rel="stylesheet" href="css/lb-tokens.css?v=0.4.0">
+<link rel="stylesheet" href="css/lb-components.css?v=0.4.0">
+<link rel="stylesheet" href="css/lb-page.css?v=0.4.0">
+<link rel="stylesheet" href="css/lb-film.css?v=0.4.0">
 <!-- Strategy explainer player, shared with the operator console -->
-<link rel="stylesheet" href="explainer/design-tokens.css?v=0.3.0">
-<link rel="stylesheet" href="explainer/components.css?v=0.3.0">
-<link rel="stylesheet" href="explainer/explainer.css?v=0.3.0">
+<link rel="stylesheet" href="explainer/design-tokens.css?v=0.4.0">
+<link rel="stylesheet" href="explainer/components.css?v=0.4.0">
+<link rel="stylesheet" href="explainer/explainer.css?v=0.4.0">
 </head>
 <body>
 <header class="lb-nav" id="nav">
@@ -38,12 +43,43 @@
 <section class="hero" aria-labelledby="heroTitle">
   <div class="lb-wrap">
     <span class="lb-pill" id="livePill" role="status"><span class="lb-pill__dot" aria-hidden="true"></span><span data-bind="pill">Live on real money · Hyperliquid</span></span>
-    <h1 class="hero__title" id="heroTitle"><span class="hero__ghost" data-bind="hero.ghost">Ludobot trades</span><span data-bind-html="hero.main">real money on its own.</span></h1>
-    <p class="hero__lead"><span data-bind="hero.since"></span> An autonomous trading service that sizes every trade by risk and puts a stop on the exchange before anything else.</p>
-    <p class="hero__alltime" data-bind="hero.alltime"></p>
+    <h1 class="hero__title" id="heroTitle"><span class="hero__ghost">A trader</span> <span>that runs itself.</span></h1>
+    <p class="hero__lead">Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. <strong>Its mission: earn for the human behind it.</strong></p>
     <div class="hero__cta">
-      <a class="lb-btn lb-btn--primary" href="#trades">Watch it trade</a>
+      <a class="lb-btn lb-btn--primary" href="#film" data-film-play>Watch it trade</a>
       <a class="lb-btn" href="#how">How it works</a>
+    </div>
+    <div class="hero__proof">
+      <p class="hero__since">Since 1 October 2026</p>
+      <dl>
+        <div><dt>Ludobot</dt><dd data-bind-html="hero.bot">—</dd></div>
+        <div><dt>Bitcoin</dt><dd data-bind="hero.btc">—</dd></div>
+      </dl>
+      <p class="hero__alltime" data-bind="hero.alltime"></p>
+    </div>
+  </div>
+</section>
+
+<section class="film" id="film" aria-labelledby="filmTitle">
+  <div class="lb-wrap">
+    <div class="lb-card lb-card--lg film__card">
+      <div class="film__head">
+        <h2 class="film__title" id="filmTitle">One real trade, start to finish <span class="lb-subtle">Bitcoin, 4–5 December 2026, UTC</span></h2>
+        <button type="button" class="lb-btn lb-btn--sm" data-film="toggle">Pause</button>
+      </div>
+      <div class="film__body">
+        <div class="film__stage">
+          <svg role="img" aria-label="Bitcoin, 15-minute candles. The price drops 4.3% in an hour, Ludobot sells short at 23:03, and the target fills at 12:49 with a result of plus 1.03 R."></svg>
+          <p class="film__r"><span>Result</span><b data-film="r">—</b></p>
+        </div>
+        <ol class="film__steps" data-film="steps">
+          <li><h3><button type="button">Spots it <time>23:00</time></button></h3><p>Bitcoin drops 4.3% in an hour on heavy volume. A rule fires.</p></li>
+          <li><h3><button type="button">Takes it <time>23:03</time></button></h3><p>Sells short. The size is set so that a wrong call costs about 0.25% of the account.</p></li>
+          <li><h3><button type="button">Protects it <time>23:03</time></button></h3><p>Puts a stop and a target on the exchange, then waits.</p></li>
+          <li><h3><button type="button">Closes it <time>12:49</time></button></h3><p>Bitcoin is 9% lower and the target fills. The gain is 1.03 times the risk: +1.03R.</p></li>
+        </ol>
+      </div>
+      <p class="film__foot">No human touched this trade. It is one example, and a winning one: <a href="#trades">the losses are listed too</a>.</p>
     </div>
   </div>
 </section>
@@ -235,10 +271,11 @@
 </footer>
 
 <noscript><p class="lb-wrap" style="padding:24px 0">This page draws its live numbers with JavaScript.</p></noscript>
-<script src="explainer/explainer.js?v=0.3.0"></script>
-<script src="explainer/strat-fleet-impulse-15-v1.js?v=0.3.0"></script>
-<script src="explainer/strat-memory-relay-mu-v1.js?v=0.3.0"></script>
-<script src="js/copy.js?v=0.3.0"></script>
-<script src="js/showcase.js?v=0.3.0"></script>
+<script src="explainer/explainer.js?v=0.4.0"></script>
+<script src="explainer/strat-fleet-impulse-15-v1.js?v=0.4.0"></script>
+<script src="explainer/strat-memory-relay-mu-v1.js?v=0.4.0"></script>
+<script src="js/copy.js?v=0.4.0"></script>
+<script src="js/showcase.js?v=0.4.0"></script>
+<script src="js/film.js?v=0.4.0"></script>
 </body>
 </html>

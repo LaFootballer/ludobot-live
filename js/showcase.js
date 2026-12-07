@@ -98,14 +98,12 @@
         const risk = data.risk_per_trade_pct;
         const cents = data.ai.cost_per_decision_cents;
         $('livePill').dataset.state = live ? 'live' : 'stale';
-        const strong = o.bot > 0 && o.btc < 0;
         bind({
             pill: live
                 ? `Live on real money · Hyperliquid · since ${MONTHS_LONG[Number(since.slice(5, 7)) - 1]} ${since.slice(0, 4)}`
                 : `Snapshot · ${stamp(updated)} UTC`,
-            'hero.ghost': strong ? `Bitcoin ${minus(`${Math.round(o.btc)}`)}%.` : 'Ludobot trades',
-            'hero.main': strong ? `Ludobot <span class="lb-gain">${esc(pct(o.bot))}</span>.` : 'real money on its own.',
-            'hero.since': strong ? 'Since 1 October 2026.' : '',
+            'hero.bot': `<span class="${o.bot < 0 ? 'lb-loss' : 'lb-gain'}">${esc(pct(o.bot))}</span>`,
+            'hero.btc': pct(o.btc),
             'hero.alltime': `All time: Ludobot ${pct(sum.bot_pct)} · after AI costs ${pct(sum.after_ai_pct)} · Bitcoin ${pct(sum.btc_pct)} · S&P 500 ${pct(sum.spx_pct)}`,
             asof: `Updated ${stamp(updated)} UTC · refreshes every 10 min`,
             's.30d': pct(d30.bot),
