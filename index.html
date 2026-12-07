@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludobot Live — autonomous trading on real money</title>
+<meta name="description" content="Ludobot, an autonomous trading service on Hyperliquid: live results against the market, every trade in R, the research behind each strategy and how it is built.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<!-- Ludobot public design system: tokens → components → page layout -->
+<link rel="stylesheet" href="css/lb-tokens.css?v=0.3.0">
+<link rel="stylesheet" href="css/lb-components.css?v=0.3.0">
+<link rel="stylesheet" href="css/lb-page.css?v=0.3.0">
+<!-- Strategy explainer player, shared with the operator console -->
+<link rel="stylesheet" href="explainer/design-tokens.css?v=0.3.0">
+<link rel="stylesheet" href="explainer/components.css?v=0.3.0">
+<link rel="stylesheet" href="explainer/explainer.css?v=0.3.0">
+</head>
+<body>
+<header class="lb-nav" id="nav">
+  <div class="lb-wrap lb-nav__inner">
+    <a class="lb-nav__brand" href="#top"><span class="lb-nav__mark" aria-hidden="true"></span>Ludobot</a>
+    <nav class="lb-nav__links" aria-label="Sections">
+      <a href="#results">Results</a>
+      <a href="#trades">Trades</a>
+      <a href="#strategies">Strategies</a>
+      <a href="#how">How it works</a>
+      <a href="#engine">Under the hood</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="lb-btn lb-btn--sm lb-nav__cta" href="#about">Contact</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="lb-wrap">
+    <span class="lb-pill" id="livePill" role="status"><span class="lb-pill__dot" aria-hidden="true"></span><span data-bind="pill">Live on real money · Hyperliquid</span></span>
+    <h1 class="hero__title" id="heroTitle"><span class="hero__ghost" data-bind="hero.ghost">Ludobot trades</span><span data-bind-html="hero.main">real money on its own.</span></h1>
+    <p class="hero__lead"><span data-bind="hero.since"></span> An autonomous trading service that sizes every trade by risk and puts a stop on the exchange before anything else.</p>
+    <p class="hero__alltime" data-bind="hero.alltime"></p>
+    <div class="hero__cta">
+      <a class="lb-btn lb-btn--primary" href="#trades">Watch it trade</a>
+      <a class="lb-btn" href="#how">How it works</a>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results" aria-labelledby="chartTitle">
+  <div class="lb-wrap">
+    <div class="lb-card lb-card--lg results__panel">
+      <div class="results__head">
+        <h2 class="results__title" id="chartTitle">Account vs market <span class="lb-subtle">· indexed to 100</span></h2>
+        <div class="lb-segmented" role="group" aria-label="Chart range" id="range">
+          <button type="button" data-range="all" aria-pressed="true">Since launch</button>
+          <button type="button" data-range="oct" aria-pressed="false">Since October</button>
+          <button type="button" data-range="30d" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div class="lb-chart results__chart" id="chart">
+        <svg id="chartSvg" role="img" aria-label="Ludobot account against Bitcoin and the S&amp;P 500, indexed to 100"></svg>
+        <div class="lb-chart__tip" id="chartTip" hidden></div>
+      </div>
+      <div class="results__foot">
+        <ul class="lb-legend" id="legend" aria-label="Series"></ul>
+        <p class="results__asof" data-bind="asof"></p>
+      </div>
+    </div>
+    <div class="results__stats">
+      <div class="lb-card lb-stat"><span class="lb-stat__label">Last 30 days</span><span class="lb-stat__value" data-bind="s.30d"></span><span class="lb-stat__note" data-bind="s.30d.note"></span></div>
+      <div class="lb-card lb-stat"><span class="lb-stat__label">Deepest drawdown</span><span class="lb-stat__value" data-bind="s.dd"></span><span class="lb-stat__note" data-bind="s.dd.note"></span></div>
+      <div class="lb-card lb-stat"><span class="lb-stat__label">Trades</span><span class="lb-stat__value" data-bind="s.trades"></span><span class="lb-stat__note" data-bind="s.trades.note"></span></div>
+      <div class="lb-card lb-stat"><span class="lb-stat__label">Risk per trade</span><span class="lb-stat__value" data-bind="s.risk"></span><span class="lb-stat__note">of the account, at the stop</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lb-section lb-section--band" id="trades" aria-labelledby="tradesTitle">
+  <div class="lb-wrap trades">
+    <div class="trades__text">
+      <h2 class="lb-title" id="tradesTitle">Every trade, in the open</h2>
+      <p>Results are in R. One R is what a trade risks at its stop. A win of <span style="color:var(--lb-text)">+1R</span> earns back exactly one planned loss.</p>
+      <p data-bind-html="trades.stats"></p>
+    </div>
+    <div class="trades__table">
+      <div class="lb-table-wrap">
+        <table class="lb-table lb-table--stack" id="tape">
+          <thead><tr><th scope="col">Closed, UTC</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Exit</th><th scope="col">Result</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button type="button" class="lb-btn lb-btn--sm trades__more" id="tapeMore" aria-controls="tape"></button>
+    </div>
+  </div>
+</section>
+
+<section class="lb-section" id="strategies" aria-labelledby="stratTitle">
+  <div class="lb-wrap">
+    <div class="strat__head">
+      <div class="strat__intro">
+        <h2 class="lb-title" id="stratTitle">Strategies are researched, not guessed</h2>
+        <p class="lb-lead">Every strategy starts as a hypothesis and meets years of market history before it meets real money. Most ideas fail there, and that is the point.</p>
+      </div>
+      <div class="strat__counts">
+        <div class="lb-stat lb-stat--big"><span class="lb-stat__value" data-bind="c.ideas"></span><span class="lb-stat__label">ideas tested on history</span></div>
+        <div class="lb-stat lb-stat--big"><span class="lb-stat__value" data-bind="c.built"></span><span class="lb-stat__label">strategies built</span></div>
+        <div class="lb-stat lb-stat--big lb-stat--accent"><span class="lb-stat__value" data-bind="c.live"></span><span class="lb-stat__label">trade live today</span></div>
+      </div>
+    </div>
+    <ol class="lb-steps strat__steps" aria-label="How a strategy goes live">
+      <li><span class="lb-steps__n">01</span><p class="lb-steps__t">Hypothesis</p><p class="lb-steps__d">One idea, written down with what would prove it wrong.</p></li>
+      <li><span class="lb-steps__n">02</span><p class="lb-steps__t">Backtest</p><p class="lb-steps__d">Years of candles, with trading fees included.</p></li>
+      <li><span class="lb-steps__n">03</span><p class="lb-steps__t">Pass rule first</p><p class="lb-steps__d">The bar is set before the result is known.</p></li>
+      <li><span class="lb-steps__n">04</span><p class="lb-steps__t">Small live risk</p><p class="lb-steps__d">0.25% of the account a trade, a stop on every entry.</p></li>
+      <li><span class="lb-steps__n">05</span><p class="lb-steps__t">Keep or switch off</p><p class="lb-steps__d">Live results decide. Most ideas do not survive.</p></li>
+    </ol>
+    <div class="strat__cards" id="stratCards"></div>
+    <div class="strat__foot">
+      <p>Explainers are animated and voiced, in Russian for now. English versions are on the way.</p>
+    </div>
+    <details class="lb-disclosure strat__retired">
+      <summary data-bind="retired.summary">Strategies switched off</summary>
+      <div class="lb-table-wrap">
+        <table class="lb-table lb-table--stack" id="retired">
+          <thead><tr><th scope="col">Strategy</th><th scope="col">Type</th><th scope="col">Trades</th><th scope="col">Won</th><th scope="col">Traded</th><th scope="col">Result</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="lb-section" id="how" aria-labelledby="howTitle" style="padding-top:0">
+  <div class="lb-wrap">
+    <h2 class="lb-title how__title" id="howTitle">Rules in code. AI only where it pays. Shipped like software.</h2>
+    <div class="how__cards">
+      <article class="lb-card lb-card--lg">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--lb-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+        <h3 class="lb-h3">Risk first</h3>
+        <p>Each trade risks <span data-bind="how.risk">0.25%</span> of the account. A stop sits on the exchange from the first second. A circuit breaker halts everything at a <span data-bind="how.ddlimit">20%</span> drawdown.</p>
+      </article>
+      <article class="lb-card lb-card--lg">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--lb-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        <h3 class="lb-h3">Code and AI, measured</h3>
+        <p>A code fleet trades 18 coins with no model calls. LLM strategies trade single stocks. AI costs <span data-bind="how.cents"></span> a decision, and the chart shows the result after it.</p>
+      </article>
+      <article class="lb-card lb-card--lg">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--lb-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M18 9v12M6 15a3 3 0 100 6 3 3 0 000-6zM18 3a3 3 0 100 6 3 3 0 000-6zM6 9c0 4 12 2 12 6"/></svg>
+        <h3 class="lb-h3">Shipped like software</h3>
+        <p><span data-bind="how.releases"></span> tagged releases, <span data-bind="how.tests"></span> tests, <span data-bind="how.ideas"></span> ideas tested on history first. Deploys go through a locked lane that can run one script and nothing else.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="lb-section lb-section--band" id="engine" aria-labelledby="engineTitle">
+  <div class="lb-wrap">
+    <div class="engine__head">
+      <h2 class="lb-title" id="engineTitle">Under the hood</h2>
+      <p class="lb-lead">One Go service on one server. Strategies decide, guards check, the executor trades, and a separate safety layer watches every position.</p>
+    </div>
+    <div class="lb-card lb-card--lg engine__panel">
+      <p class="lb-label">Order path</p>
+      <ol class="lb-path" aria-label="Order path">
+        <li class="lb-path__node"><span class="lb-path__n">01</span><p class="lb-path__t">Market data</p><p class="lb-path__d">Candles, prices and funding; US-stock perps on the xyz dex</p></li>
+        <li class="lb-path__arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="lb-path__node"><span class="lb-path__n">02</span><p class="lb-path__t">Strategy</p><p class="lb-path__d">Code rules, an LLM through OpenRouter, or a research loop</p></li>
+        <li class="lb-path__arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="lb-path__node"><span class="lb-path__n">03</span><p class="lb-path__t">Guards</p><p class="lb-path__d">Size from risk and stop distance, entry gates, exit discipline</p></li>
+        <li class="lb-path__arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="lb-path__node"><span class="lb-path__n">04</span><p class="lb-path__t">Executor</p><p class="lb-path__d">Orders with retries; checks the position before any resend</p></li>
+        <li class="lb-path__arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li class="lb-path__node"><span class="lb-path__n">05</span><p class="lb-path__t">Exchange</p><p class="lb-path__d">Hyperliquid, with the stop and target on the order book</p></li>
+      </ol>
+      <div class="engine__safety">
+        <p class="lb-label">Safety layer · watches every position, all the time</p>
+        <ul class="lb-dotlist" aria-label="Safety layer">
+          <li><div><b>Circuit breaker</b><span>Halts every strategy and closes positions at the drawdown limit.</span></div></li>
+          <li><div><b>Protection watchdog</b><span>Finds a position without a stop, places one or closes it.</span></div></li>
+          <li><div><b>Ledger reconcile</b><span>Matches every trade in the ledger with exchange fills.</span></div></li>
+          <li><div><b>External guard</b><span>Scheduled checks from outside the server, alerts to Telegram.</span></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="engine__figs" id="engFigs"></div>
+    <div class="engine__cols">
+      <div class="engine__change">
+        <h3 class="lb-h3" style="font-size:24px">How a change reaches real money</h3>
+        <ol class="change-steps">
+          <li>A written spec. Risk and execution changes need the owner's approval of the spec.</li>
+          <li>Code on its own branch, with tests for every logic change. Build, vet and tests must pass.</li>
+          <li>Merge without rewriting history; a version tag on the exact commit.</li>
+          <li>Deploy through a confined lane: its key can upload one binary and run one swap script, nothing else.</li>
+          <li>Verify the running version and the binary checksum, not the script's exit code.</li>
+        </ol>
+      </div>
+      <div class="engine__team">
+        <h3 class="lb-h3" style="font-size:24px;margin-bottom:16px">Who builds it</h3>
+        <p>One product owner with AI coding agents as the engineering team. Codex leads; Claude Code reviews and ships its own tasks. Both work under the same written rules: secrets stay with the owner, and every real-money step needs the owner's go.</p>
+        <span class="lb-label">Stack</span>
+        <ul class="lb-chips"><li>Go, no cgo</li><li>Hyperliquid API</li><li>OpenRouter</li><li>DigitalOcean</li><li>GitHub Actions</li><li>Telegram alerts</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lb-section" id="about" aria-labelledby="aboutTitle">
+  <div class="lb-wrap">
+    <div class="lb-card lb-card--xl about">
+      <div class="about__who">
+        <div class="lb-avatar" role="img" aria-label="Lenar Sabirov">LS</div>
+        <div>
+          <p class="lb-stat__label">Built by</p>
+          <h2 id="aboutTitle">Lenar Sabirov</h2>
+          <p>Product manager. Built Ludobot with AI coding agents as the engineering team: written specs, tests, tagged releases.</p>
+        </div>
+      </div>
+      <div class="about__links">
+        <a class="lb-btn" href="https://www.linkedin.com/in/lenarsab" rel="noopener">LinkedIn</a>
+        <a class="lb-btn" href="https://lafootballer.github.io/" rel="noopener">Résumé</a>
+        <a class="lb-btn lb-btn--primary" href="https://t.me/lenarsab" rel="noopener">Get in touch</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="lb-wrap">
+    <p>Data: Ludobot's own trade ledger and the Hyperliquid account history; S&amp;P 500 from Yahoo Finance. Dollar amounts and position sizes are not shown: results are in percent and R.</p>
+    <p data-bind="foot"></p>
+  </div>
+</footer>
+
+<noscript><p class="lb-wrap" style="padding:24px 0">This page draws its live numbers with JavaScript.</p></noscript>
+<script src="explainer/explainer.js?v=0.3.0"></script>
+<script src="explainer/strat-fleet-impulse-15-v1.js?v=0.3.0"></script>
+<script src="explainer/strat-memory-relay-mu-v1.js?v=0.3.0"></script>
+<script src="js/copy.js?v=0.3.0"></script>
+<script src="js/showcase.js?v=0.3.0"></script>
+</body>
+</html>

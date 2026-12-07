@@ -1,0 +1,88 @@
+/* Ludobot public design system · tokens · v0.2
+ * Source of truth for every colour, type size, radius and space on the public
+ * page. Components use these variables only; no raw values in components.
+ * Direction "Night launch", approved by the operator 2026-12-06.
+ * Contrast: text tokens meet 4.5:1 on --lb-bg and --lb-surface; --lb-text-ghost
+ * is for display type (48px+) only, 3:1.
+ */
+:root {
+    color-scheme: dark;
+
+    /* Ground and surfaces, darkest first */
+    --lb-bg: #0A0A0B;
+    --lb-bg-band: #0D0D0F;
+    --lb-surface: #111113;
+    --lb-surface-2: #141416;
+    --lb-surface-3: #18181B;
+
+    /* Lines */
+    --lb-divider: #1C1C1F;
+    --lb-rule: #1E1E22;
+    --lb-border: #232327;
+    --lb-border-strong: #2A2A2E;
+    --lb-border-dashed: #3A3A40;
+
+    /* Text */
+    --lb-text: #F4F4F5;
+    --lb-text-2: #D4D4D8;
+    --lb-text-muted: #A1A1AA;
+    --lb-text-subtle: #8A8A93;
+    --lb-text-ghost: #63636B;
+
+    /* Accent and states */
+    --lb-accent: #C8F55A;
+    --lb-accent-soft: rgba(200, 245, 90, 0.12);
+    --lb-accent-ring: rgba(200, 245, 90, 0.18);
+    --lb-on-accent: #0A0A0B;
+    --lb-gain: var(--lb-accent);
+    --lb-loss: #F87171;
+
+    /* Chart series: the bot owns the accent, markets stay quiet */
+    --lb-series-bot: var(--lb-accent);
+    --lb-series-btc: #FB923C;
+    --lb-series-spx: #71717A;
+    --lb-chart-grid: #26262A;
+
+    /* Type */
+    --lb-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --lb-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --lb-size-display: clamp(52px, 8.4vw, 96px);
+    --lb-size-h2: clamp(34px, 4.6vw, 48px);
+    --lb-size-h3: 22px;
+    --lb-size-stat: clamp(28px, 3vw, 36px);
+    --lb-size-big: clamp(44px, 5.5vw, 64px);
+    --lb-size-lead: 18px;
+    --lb-size-body: 15px;
+    --lb-size-small: 13px;
+    --lb-size-micro: 12px;
+    --lb-tracking-display: -0.045em;
+    --lb-tracking-title: -0.035em;
+
+    /* Shape and space (4 px grid) */
+    --lb-radius-sm: 8px;
+    --lb-radius-md: 14px;
+    --lb-radius-lg: 20px;
+    --lb-radius-xl: 24px;
+    --lb-radius-pill: 999px;
+    --lb-space-1: 4px;
+    --lb-space-2: 8px;
+    --lb-space-3: 12px;
+    --lb-space-4: 16px;
+    --lb-space-5: 20px;
+    --lb-space-6: 24px;
+    --lb-space-8: 32px;
+    --lb-space-10: 40px;
+    --lb-space-12: 48px;
+    --lb-space-14: 56px;
+    --lb-space-18: 72px;
+    --lb-space-24: 96px;
+    --lb-max: 1200px;
+    --lb-gutter: 40px;
+    --lb-tap: 44px;
+
+    --lb-focus: 0 0 0 2px var(--lb-bg), 0 0 0 4px var(--lb-accent);
+}
+
+@media (max-width: 640px) {
+    :root { --lb-gutter: 20px; }
+}
