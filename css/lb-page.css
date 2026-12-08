@@ -96,6 +96,3 @@
 /* Footer */
 .foot { padding: 32px 0 48px; border-top: 1px solid var(--lb-divider); font-size: var(--lb-size-small); color: var(--lb-text-subtle); }
 .foot p + p { margin-top: 6px; }
-
-/* The explainer dialog comes from the operator console; keep it above the nav. */
-.xpl-overlay { z-index: 50; }

@@ -1,1 +1,1 @@
-{"generated_at":"2026-12-07T05:29:49+00:00","hypotheses_tested":110,"engineering":{"commits":557,"releases":150,"first_commit":"2026-06-17","go_loc":41874,"test_loc":25281,"test_funcs":830,"specs":61}}
+{"generated_at":"2026-12-08T10:30:27+00:00","hypotheses_tested":110,"engineering":{"commits":565,"releases":151,"first_commit":"2026-06-17","go_loc":41892,"test_loc":25363,"test_funcs":833,"specs":62}}

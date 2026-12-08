@@ -20,6 +20,7 @@
  *   lb-avatar             round photo or initials
  *   lb-label              mono caption above a block
  *   lb-disclosure         details/summary toggle
+ *   lb-video              dialog with one 16:9 video
  */
 
 /* Base */
@@ -189,3 +190,12 @@ h1, h2, h3, p { margin: 0; }
 .lb-disclosure summary::-webkit-details-marker { display: none; }
 .lb-disclosure summary::after { content: '→'; transition: transform 0.15s; }
 .lb-disclosure[open] summary::after { transform: rotate(90deg); }
+
+/* Video dialog */
+.lb-video { width: min(1120px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid var(--lb-border-strong); border-radius: var(--lb-radius-lg); background: var(--lb-bg); color: var(--lb-text); overflow: hidden; }
+.lb-video::backdrop { background: rgba(0, 0, 0, 0.8); }
+.lb-video__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--lb-space-4); padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--lb-border); }
+.lb-video__title { font-size: var(--lb-size-body); font-weight: 600; }
+.lb-video__close { display: grid; place-items: center; width: var(--lb-tap); height: var(--lb-tap); border: 0; border-radius: 50%; background: transparent; color: var(--lb-text-muted); cursor: pointer; }
+.lb-video__close:hover { background: var(--lb-surface-3); color: var(--lb-text); }
+.lb-video video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 124px); background: var(--lb-bg); }

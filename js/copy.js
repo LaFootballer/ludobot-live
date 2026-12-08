@@ -4,10 +4,11 @@
 // a bot release. Keys are strategy ids and exit codes from the snapshot.
 window.LB_COPY = {
     // kind: rules = code only; llm = a model decides; research = LLM research
-    // loop; ensemble = several models vote. explainer: a voiced explainer exists.
+    // loop; ensemble = several models vote. film: its narrated video in media/
+    // (source: showcase/films/), filmTime: the length shown on the button.
     strategies: {
         'strat-fleet-impulse-15-v1': {
-            title: 'Impulse Fleet', kind: 'rules', explainer: true,
+            title: 'Impulse Fleet', kind: 'rules', film: 'impulse-fleet', filmTime: '1:11',
             note: 'Watches 18 coins and trades an unusually sharp hourly move in the direction of the coin\'s trend. Every entry gets an exchange stop at once.',
             research: 'Tested on 18 coins over 2019–2026. Three exit variants compared on that history; the winner keeps a target on shorts only.',
         },
@@ -17,7 +18,7 @@ window.LB_COPY = {
             research: 'Every trade carries the prompt version that made it, so each prompt change is measured on its own trades.',
         },
         'strat-memory-relay-mu-v1': {
-            title: 'Memory Relay', kind: 'rules', explainer: true,
+            title: 'Memory Relay', kind: 'rules', film: 'memory-relay', filmTime: '1:09',
             note: 'Seoul trades memory chips first; Micron catches up in New York. It trades the gap and is out by 11:00 New York time.',
             research: 'On history: +0.43R a trade over 176 trades. The pass rule for the 30-day live pilot was written before launch.',
         },

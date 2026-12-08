@@ -28,6 +28,7 @@
         { key: 'bot', name: 'Ludobot', color: 'var(--lb-series-bot)', width: 3 },
     ];
     const LEGEND_ORDER = ['bot', 'after_ai', 'btc', 'spx'];
+    const MEDIA_V = '2026-12-08'; // bump when a video is recorded again
     const ARROW = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="var(--lb-accent)"><path d="M7 5v14l12-7z"/></svg>';
 
     const $ = (id) => document.getElementById(id);
@@ -279,9 +280,9 @@
                 [rr(x.sum_r, 1), 'result'],
             ];
             const text = String(x.note || '');
-            const explain = x.explainer && window.hasStrategyExplainer && window.hasStrategyExplainer(x.id)
-                ? `<button type="button" class="lb-btn lb-btn--sm" data-explainer="${esc(x.id)}">${ARROW}How it works <span class="lb-btn__note">· RU, voiced</span></button>`
-                : '<p class="strat-card__soon">Explainer in progress</p>';
+            const explain = x.film
+                ? `<button type="button" class="lb-btn lb-btn--sm" data-film-id="${esc(x.film)}" data-film-title="${esc(x.title || x.name)}">${ARROW}Watch how it works <span class="lb-btn__note">· ${esc(x.filmTime)}</span></button>`
+                : '<p class="strat-card__soon">Video in progress</p>';
             return `<article class="lb-card lb-card--lg strat-card">
                 ${x.kind ? kindBadge(x.kind) : ''}
                 <h3 class="lb-h3">${esc(x.title || x.name)}</h3>
@@ -354,9 +355,21 @@
     });
     $('tapeMore').addEventListener('click', () => { tapeAll = !tapeAll; renderTape(); });
     $('stratCards').addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-explainer]');
-        if (b && window.openStrategyExplainer) window.openStrategyExplainer(b.dataset.explainer);
+        const b = ev.target.closest('[data-film-id]');
+        if (b) openFilm(b.dataset.filmId, b.dataset.filmTitle);
     });
+    // The strategy videos share one dialog; the file loads only when it is opened.
+    const filmBox = $('filmBox');
+    const filmVideo = filmBox.querySelector('video');
+    function openFilm(id, title) {
+        $('filmBoxTitle').textContent = `${title}: how it works`;
+        filmVideo.poster = `media/${id}.jpg?v=${MEDIA_V}`;
+        filmVideo.src = `media/${id}.mp4?v=${MEDIA_V}`;
+        filmBox.showModal();
+        filmVideo.play().catch(() => {}); // the player's own controls stay
+    }
+    filmBox.addEventListener('close', () => { filmVideo.pause(); filmVideo.removeAttribute('src'); filmVideo.load(); });
+    filmBox.addEventListener('click', (ev) => { if (ev.target === filmBox || ev.target.closest('[data-film-close]')) filmBox.close(); });
     svg.addEventListener('pointermove', onMove);
     svg.addEventListener('pointerleave', onLeave);
     new ResizeObserver(() => drawChart()).observe(svg);
