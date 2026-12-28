@@ -418,13 +418,19 @@
     // The strategy videos share one dialog; the file loads only when it is opened.
     const filmBox = $('filmBox');
     const filmVideo = filmBox.querySelector('video');
+    // Counts an event when the visit counter has loaded; an ad blocker may stop it.
+    const hit = (path, title) => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); };
+    let filmNow = null;
     function openFilm(id, title) {
+        filmNow = { id, title };
+        hit(`video-${id}`, `Video opened: ${title}`);
         $('filmBoxTitle').textContent = `${title}: how it works`;
         filmVideo.poster = `media/${id}.jpg?v=${MEDIA_V}`;
         filmVideo.src = `media/${id}.mp4?v=${MEDIA_V}`;
         filmBox.showModal();
         filmVideo.play().catch(() => {}); // the player's own controls stay
     }
+    filmVideo.addEventListener('ended', () => hit(`video-${filmNow.id}-end`, `Video watched to the end: ${filmNow.title}`));
     filmBox.addEventListener('close', () => { filmVideo.pause(); filmVideo.removeAttribute('src'); filmVideo.load(); });
     filmBox.addEventListener('click', (ev) => { if (ev.target === filmBox || ev.target.closest('[data-film-close]')) filmBox.close(); });
     svg.addEventListener('pointermove', onMove);
