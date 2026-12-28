@@ -48,6 +48,7 @@
     let about = null;
     let range = 'all';
     let tapeAll = false;
+    let book = null; // 'paper' or 'real'; null until the reader picks one
 
     function bind(values) {
         document.querySelectorAll('[data-bind]').forEach((el) => {
@@ -58,7 +59,18 @@
         });
     }
 
+    // Paper is what the dry-run strategies do now. The bot sends it apart from
+    // every real-money field, and the page never adds the two together.
+    const paperBlock = () => data.paper || null;
+    const liveCount = () => data.strategies.filter((x) => x.live).length;
+    const paperCount = () => data.strategies.filter((x) => x.paper).length;
+    const onlyPaper = () => liveCount() === 0 && paperCount() > 0;
+    const shownBook = () => paperBlock() ? (book || (onlyPaper() ? 'paper' : 'real')) : 'real';
+    // The day the last real trade closed: nothing real has traded since.
+    const pausedSince = () => data.trades.length ? day(data.trades[0].closed) : '';
+
     function exitLabel(t) {
+        if (shownBook() === 'real' && (COPY.closedByHand || []).includes(t.closed)) return 'Closed by hand';
         if (t.exit !== 'tp_sl') return COPY.exits[t.exit] || 'Other';
         if (t.r > 0.5) return 'Take-profit';
         if (t.r < -0.5) return 'Stop-loss';
@@ -98,15 +110,22 @@
         const live = ageMin <= STALE_MIN;
         const risk = data.risk_per_trade_pct;
         const cents = data.ai.cost_per_decision_cents;
+        const paperOnly = onlyPaper();
         $('livePill').dataset.state = live ? 'live' : 'stale';
         bind({
-            pill: live
+            pill: live && paperOnly
+                ? `Trading on paper now · real money paused since ${pausedSince()}`
+                : live
                 ? `Live on real money · Hyperliquid · since ${MONTHS_LONG[Number(since.slice(5, 7)) - 1]} ${since.slice(0, 4)}`
                 : `Snapshot · ${stamp(updated)} UTC`,
             'hero.bot': `<span class="${o.bot < 0 ? 'lb-loss' : 'lb-gain'}">${esc(pct(o.bot))}</span>`,
             'hero.btc': pct(o.btc),
-            'hero.alltime': `All time: Ludobot ${pct(sum.bot_pct)} · after AI costs ${pct(sum.after_ai_pct)} · Bitcoin ${pct(sum.btc_pct)} · S&P 500 ${pct(sum.spx_pct)}`,
-            asof: `Updated ${stamp(updated)} UTC · refreshes every 10 min`,
+            'hero.since': paperOnly ? 'Real money, since 1 October 2026' : 'Since 1 October 2026',
+            'hero.alltime': `${paperOnly ? 'Real money, all time' : 'All time'}: Ludobot ${pct(sum.bot_pct)} · after AI costs ${pct(sum.after_ai_pct)} · Bitcoin ${pct(sum.btc_pct)} · S&P 500 ${pct(sum.spx_pct)}`,
+            'chart.title': paperOnly ? 'Real-money account vs market' : 'Account vs market',
+            asof: paperOnly
+                ? `No real trades since ${pausedSince()}: the strategies run on paper. Updated ${stamp(updated)} UTC`
+                : `Updated ${stamp(updated)} UTC · refreshes every 10 min`,
             's.30d': pct(d30.bot),
             's.30d.note': `Bitcoin ${pct(d30.btc)}`,
             's.dd': `${sum.max_drawdown_pct.toFixed(1)}%`,
@@ -114,10 +133,11 @@
             's.trades': int(ts.trades),
             's.trades.note': `${ts.win_rate.toFixed(1)}% won`,
             's.risk': risk ? `${risk.toFixed(2)}%` : '—',
-            'trades.stats': `Wins average <span class="lb-gain">${esc(rr(ts.avg_win_r))}</span>, losses <span class="lb-loss">${esc(rr(-ts.avg_loss_r))}</span>. ${esc(ts.win_rate.toFixed(1))}% of trades won.`,
+            'trades.stats': shownBook() === 'paper' ? paperStats() : `Wins average <span class="lb-gain">${esc(rr(ts.avg_win_r))}</span>, losses <span class="lb-loss">${esc(rr(-ts.avg_loss_r))}</span>. ${esc(ts.win_rate.toFixed(1))}% of trades won.`,
             'c.ideas': ideas,
             'c.built': int(data.strategies_built),
-            'c.live': int(data.strategies.filter((x) => x.live).length),
+            'c.live': int(paperOnly ? paperCount() : liveCount()),
+            'c.live.label': paperOnly ? 'trade on paper today' : 'trade live today',
             'how.risk': risk ? `${risk.toFixed(2)}%` : '0.25%',
             'how.ddlimit': `${sum.drawdown_limit_pct}%`,
             'how.cents': cents == null ? '—' : `${cents.toFixed(1)}¢`,
@@ -250,16 +270,39 @@
     }
 
     // Trades -------------------------------------------------------------
+    function paperStats() {
+        const p = paperBlock();
+        const won = p.closed ? ` ${esc((p.wins / p.closed * 100).toFixed(1))}% won, <span class="${toneCls(p.sum_r)}">${esc(rr(p.sum_r, 1))}</span> in total.` : '';
+        return `Paper trades run the same rules on real prices, with fees counted and no money at risk. Since ${esc(day(p.since))}: ${esc(int(p.closed))} closed, ${esc(int(p.open.length))} open.${won}`;
+    }
+
+    const strategyTitle = (id) => (COPY.strategies[id] || {}).title || (data.strategies.find((x) => x.id === id) || {}).name || '';
+
+    function openRow(t) {
+        return `<tr class="is-open">
+            <td class="is-time">Open since ${esc(stamp(t.opened))}</td>
+            <td class="is-key">${esc(market(t.asset))}</td>
+            <td>${esc(cap(t.side))}</td>
+            <td class="lb-muted">In progress</td>
+            <td class="is-num ${toneCls(t.r_now)}">${t.r_now == null ? '—' : `${esc(rr(t.r_now))}<span class="tape__now"> now</span>`}</td></tr>`;
+    }
+
     function renderTape() {
-        const rows = tapeAll ? data.trades : data.trades.slice(0, TAPE_SHORT);
-        $('tape').tBodies[0].innerHTML = rows.map((t) => `<tr>
+        const paper = shownBook() === 'paper';
+        const closed = paper ? paperBlock().trades : data.trades;
+        const open = paper ? paperBlock().open : [];
+        const rows = tapeAll ? closed : closed.slice(0, TAPE_SHORT);
+        $('book').hidden = !paperBlock();
+        $('book').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.book === shownBook())));
+        $('tape').tBodies[0].innerHTML = open.map(openRow).join('') + rows.map((t) => `<tr title="${esc(strategyTitle(t.strategy_id))}">
             <td class="is-time">${esc(stamp(t.closed))}</td>
             <td class="is-key">${esc(market(t.asset))}</td>
             <td>${esc(cap(t.side))}</td>
             <td class="lb-muted">${esc(exitLabel(t))}</td>
             <td class="is-num ${toneCls(t.r)}">${esc(rr(t.r))}</td></tr>`).join('');
         const btn = $('tapeMore');
-        btn.textContent = tapeAll ? 'Show fewer' : `Show the last ${data.trades.length} trades`;
+        btn.hidden = closed.length <= TAPE_SHORT;
+        btn.textContent = tapeAll ? 'Show fewer' : `Show the last ${closed.length} ${paper ? 'paper' : 'real'} trades`;
         btn.setAttribute('aria-expanded', String(tapeAll));
     }
 
@@ -271,30 +314,36 @@
 
     function renderStrategies() {
         const all = strategies();
-        const live = all.filter((x) => x.live);
-        $('stratCards').innerHTML = live.map((x) => {
-            const pilot = x.trades < PILOT_TRADES;
+        const running = all.filter((x) => x.live || x.paper);
+        $('stratCards').innerHTML = running.map((x) => {
+            const n = x.paper ? x.paper_trades || 0 : x.trades;
+            const wins = x.paper ? x.paper_wins || 0 : x.wins;
+            const sumR = x.paper ? x.paper_sum_r || 0 : x.sum_r;
             const stats = [
-                [int(x.trades), 'trades'],
-                pilot ? ['pilot', 'too early to judge'] : [`${x.win_rate.toFixed(1)}%`, 'won'],
-                [rr(x.sum_r, 1), 'result'],
+                [int(n), x.paper ? 'paper trades' : 'trades'],
+                n < PILOT_TRADES ? ['pilot', 'too early to judge'] : [`${(wins / n * 100).toFixed(1)}%`, 'won'],
+                [rr(sumR, 1), 'result'],
             ];
+            if (x.paper && x.paper_open) stats.push([int(x.paper_open), 'open now']);
+            const before = x.paper && x.trades > 0
+                ? `<p class="strat-card__research"><em>On real money before · </em>${esc(int(x.trades))} trades, ${esc(rr(x.sum_r, 1))}</p>` : '';
             const text = String(x.note || '');
             const explain = x.film
                 ? `<button type="button" class="lb-btn lb-btn--sm" data-film-id="${esc(x.film)}" data-film-title="${esc(x.title || x.name)}">${ARROW}Watch how it works <span class="lb-btn__note">· ${esc(x.filmTime)}</span></button>`
                 : '<p class="strat-card__soon">Video in progress</p>';
             return `<article class="lb-card lb-card--lg strat-card">
-                ${x.kind ? kindBadge(x.kind) : ''}
+                <div class="strat-card__badges">${x.paper ? '<span class="lb-badge lb-badge--paper">On paper</span>' : ''}${x.kind ? kindBadge(x.kind) : ''}</div>
                 <h3 class="lb-h3">${esc(x.title || x.name)}</h3>
                 <p class="strat-card__text">${esc(text)}</p>
                 ${x.research ? `<p class="strat-card__research"><em>Research · </em>${esc(x.research)}</p>` : ''}
+                ${before}
                 <div class="strat-card__stats">${stats.map(([v, l]) => `<div><b>${esc(v)}</b>${esc(l)}</div>`).join('')}</div>
                 ${explain}
             </article>`;
         }).join('');
 
-        const retired = all.filter((x) => !x.live && x.trades > 0);
-        bind({ 'retired.summary': `Strategies switched off after live trading (${retired.length})` });
+        const retired = all.filter((x) => !x.live && !x.paper && x.trades > 0);
+        bind({ 'retired.summary': `Strategies not trading now, with their real-money results (${retired.length})` });
         $('retired').tBodies[0].innerHTML = retired.map((x) => `<tr>
             <td class="is-key">${esc(x.title || x.name)}</td>
             <td class="lb-muted">${esc((KIND[x.kind] || ['—'])[0])}</td>
@@ -352,6 +401,14 @@
         $('range').querySelectorAll('button').forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
         onLeave();
         drawChart();
+    });
+    $('book').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-book]');
+        if (!b || !data) return;
+        book = b.dataset.book;
+        tapeAll = false;
+        renderText();
+        renderTape();
     });
     $('tapeMore').addEventListener('click', () => { tapeAll = !tapeAll; renderTape(); });
     $('stratCards').addEventListener('click', (ev) => {

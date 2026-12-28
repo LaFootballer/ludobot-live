@@ -12,9 +12,18 @@ window.LB_COPY = {
             note: 'Watches 18 coins and trades an unusually sharp hourly move in the direction of the coin\'s trend. Every entry gets an exchange stop at once.',
             research: 'Tested on 18 coins over 2019–2026. Three exit variants compared on that history; the winner keeps a target on shorts only.',
         },
+        'strat-fleet-impulse-15-paper-v1': {
+            title: 'Impulse Fleet', kind: 'rules', film: 'impulse-fleet', filmTime: '1:11',
+            note: 'Watches 18 coins and trades an unusually sharp hourly move in the direction of the coin\'s trend. The same rules as on real money, filled on paper at live prices.',
+            research: 'Tested on 18 coins over 2019–2026. Three exit variants compared on that history; the winner keeps a target on shorts only.',
+        },
+        'strat-ant-specialist-v1': {
+            title: 'ANT Specialist', kind: 'llm',
+            note: 'An LLM trades one stock perp, Anthropic, inside the US session. It enters with a stop and a take-profit.',
+        },
         'strat-nvda-specialist-v1': {
             title: 'NVDA Specialist', kind: 'llm',
-            note: 'An LLM trades one stock, NVIDIA, inside the US session. It enters with a stop and a take-profit; the exchange handles the exit.',
+            note: 'An LLM trades one stock, NVIDIA, inside the US session. It enters with a stop and a take-profit.',
             research: 'Every trade carries the prompt version that made it, so each prompt change is measured on its own trades.',
         },
         'strat-memory-relay-mu-v1': {
@@ -41,8 +50,14 @@ window.LB_COPY = {
         'strat-1784747393587800509': { kind: 'llm', note: 'Early LLM agent trading the SpaceX perp inside the US session.' },
         'strat-eth-democracy-v2-live': { kind: 'ensemble', note: 'Several models score the same setup; the trade follows the vote.' },
     },
+    // The ledger cannot tell a close by hand from a stop: it files both as
+    // tp_sl. Minutes at which open trades were closed by hand, UTC.
+    closedByHand: ['2026-12-27T07:55'],
     // Exit codes from the trade ledger. tp_sl is split by result on the page.
     exits: {
+        tp: 'Take-profit',
+        sl: 'Stop-loss',
+        breakeven: 'Stop at entry',
         time_stop: 'Time stop',
         session_flatten: 'Session close',
         ledger_repair: 'Reconciled',

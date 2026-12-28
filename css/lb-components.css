@@ -12,7 +12,7 @@
  *   lb-chart              responsive SVG chart with crosshair tooltip
  *   lb-legend             series key with values
  *   lb-table              data table; stacks into cards on phones
- *   lb-badge              short type label: --accent, --neutral
+ *   lb-badge              short type label: --accent, --neutral, --paper
  *   lb-steps              numbered horizontal steps
  *   lb-path               nodes joined by arrows (order path)
  *   lb-dotlist            list with accent dots (safety layer)
@@ -142,6 +142,7 @@ h1, h2, h3, p { margin: 0; }
 /* Badge */
 .lb-badge { display: inline-flex; align-self: flex-start; align-items: center; padding: 4px 10px; border-radius: var(--lb-radius-pill); font-size: var(--lb-size-micro); font-weight: 500; }
 .lb-badge--accent { background: var(--lb-accent-soft); color: var(--lb-accent); }
+.lb-badge--paper { background: transparent; color: var(--lb-text); border: 1px dashed var(--lb-text-subtle); }
 .lb-badge--neutral { background: var(--lb-surface-3); color: var(--lb-text-2); border: 1px solid var(--lb-border-strong); }
 
 /* Label */

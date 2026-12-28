@@ -38,6 +38,9 @@
 .trades__text p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: var(--lb-text-muted); }
 .trades__table { flex: 2 1 560px; min-width: 0; }
 .trades__more { margin-top: 20px; }
+.trades__book { margin-bottom: 20px; }
+.trades__book[hidden], .trades__more[hidden] { display: none; }
+.tape__now { color: var(--lb-text-subtle); font-weight: 400; }
 
 /* Strategies */
 .strat__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; }
@@ -48,6 +51,7 @@
 .strat__steps { margin-top: 56px; }
 .strat__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
 .strat-card { display: flex; flex-direction: column; gap: 16px; }
+.strat-card__badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .strat-card__text { color: var(--lb-text-muted); }
 .strat-card__research { font-size: 14px; line-height: 1.55; color: var(--lb-text-2); }
 .strat-card__research em { font-style: normal; color: var(--lb-accent); }

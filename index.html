@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ludobot Live — a trader that runs itself</title>
-<meta name="description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Live results on real money, every trade in the open.">
+<meta name="description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Results on real money and on paper, every trade in the open.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ludobot Live — a trader that runs itself">
-<meta property="og:description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Live results on real money, every trade in the open.">
+<meta property="og:description" content="Ludobot is an autonomous system that trades crypto and stock perpetual futures with no human in the loop. Results on real money and on paper, every trade in the open.">
 <meta property="og:url" content="https://lafootballer.github.io/ludobot-live/">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <!-- Ludobot public design system: tokens → components → page layout -->
-<link rel="stylesheet" href="css/lb-tokens.css?v=0.5.0">
-<link rel="stylesheet" href="css/lb-components.css?v=0.5.0">
-<link rel="stylesheet" href="css/lb-page.css?v=0.5.0">
-<link rel="stylesheet" href="css/lb-film.css?v=0.5.0">
+<link rel="stylesheet" href="css/lb-tokens.css?v=0.6.0">
+<link rel="stylesheet" href="css/lb-components.css?v=0.6.0">
+<link rel="stylesheet" href="css/lb-page.css?v=0.6.0">
+<link rel="stylesheet" href="css/lb-film.css?v=0.6.0">
 </head>
 <body>
 <header class="lb-nav" id="nav">
@@ -46,7 +46,7 @@
       <a class="lb-btn" href="#how">How it works</a>
     </div>
     <div class="hero__proof">
-      <p class="hero__since">Since 1 October 2026</p>
+      <p class="hero__since" data-bind="hero.since">Since 1 October 2026</p>
       <dl>
         <div><dt>Ludobot</dt><dd data-bind-html="hero.bot">—</dd></div>
         <div><dt>Bitcoin</dt><dd data-bind="hero.btc">—</dd></div>
@@ -84,7 +84,7 @@
   <div class="lb-wrap">
     <div class="lb-card lb-card--lg results__panel">
       <div class="results__head">
-        <h2 class="results__title" id="chartTitle">Account vs market <span class="lb-subtle">· indexed to 100</span></h2>
+        <h2 class="results__title" id="chartTitle"><span data-bind="chart.title">Account vs market</span> <span class="lb-subtle">· indexed to 100</span></h2>
         <div class="lb-segmented" role="group" aria-label="Chart range" id="range">
           <button type="button" data-range="all" aria-pressed="true">Since launch</button>
           <button type="button" data-range="oct" aria-pressed="false">Since October</button>
@@ -117,6 +117,10 @@
       <p data-bind-html="trades.stats"></p>
     </div>
     <div class="trades__table">
+      <div class="lb-segmented trades__book" role="group" aria-label="Which trades to show" id="book" hidden>
+        <button type="button" data-book="paper" aria-pressed="false">Paper, now</button>
+        <button type="button" data-book="real" aria-pressed="true">Real money</button>
+      </div>
       <div class="lb-table-wrap">
         <table class="lb-table lb-table--stack" id="tape">
           <thead><tr><th scope="col">Closed, UTC</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Exit</th><th scope="col">Result</th></tr></thead>
@@ -138,7 +142,7 @@
       <div class="strat__counts">
         <div class="lb-stat lb-stat--big"><span class="lb-stat__value" data-bind="c.ideas"></span><span class="lb-stat__label">ideas tested on history</span></div>
         <div class="lb-stat lb-stat--big"><span class="lb-stat__value" data-bind="c.built"></span><span class="lb-stat__label">strategies built</span></div>
-        <div class="lb-stat lb-stat--big lb-stat--accent"><span class="lb-stat__value" data-bind="c.live"></span><span class="lb-stat__label">trade live today</span></div>
+        <div class="lb-stat lb-stat--big lb-stat--accent"><span class="lb-stat__value" data-bind="c.live"></span><span class="lb-stat__label" data-bind="c.live.label">trade live today</span></div>
       </div>
     </div>
     <ol class="lb-steps strat__steps" aria-label="How a strategy goes live">
@@ -275,8 +279,8 @@
 </dialog>
 
 <noscript><p class="lb-wrap" style="padding:24px 0">This page draws its live numbers with JavaScript.</p></noscript>
-<script src="js/copy.js?v=0.5.0"></script>
-<script src="js/showcase.js?v=0.5.0"></script>
-<script src="js/film.js?v=0.5.0"></script>
+<script src="js/copy.js?v=0.6.0"></script>
+<script src="js/showcase.js?v=0.6.0"></script>
+<script src="js/film.js?v=0.6.0"></script>
 </body>
 </html>
